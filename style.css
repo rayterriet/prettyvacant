@@ -233,9 +233,11 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .vlag-paal { position: absolute; left: 6.5px; bottom: 6px; width: 3px; height: var(--paal); background: var(--inkt); border-radius: 2px; }
 .vlag-paal::after { content: ""; position: absolute; left: -3px; bottom: -3px; width: 9px; height: 5px; border-radius: 50%; background: rgba(26,23,20,.45); }
 .vlag-doek { position: absolute; left: 9px; display: block; transform-origin: left center; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)); transition: transform .25s; transform: skewY(-4deg); }
-.vlag-doek.uj { width: var(--uj); height: calc(var(--uj) / 2); bottom: calc(6px + var(--paal) - var(--uj) / 2); outline: 1.5px solid var(--inkt); }
-.vlag-doek.geel { width: var(--vg); height: calc(var(--vg) * .65); bottom: calc(6px + var(--paal) - var(--vg) * .65); }
-.vlag.komt .vlag-doek.geel { width: calc(var(--vg) * .8); height: calc(var(--vg) * .52); bottom: calc(6px + var(--paal) - var(--uj) / 2 - var(--vg) * .52 - 2px); }
+.vlag-doek.uj { --w: var(--uj); width: var(--w); height: calc(var(--w) / 2); outline: 1.5px solid var(--inkt); }
+.vlag-doek.geel { --w: calc(var(--uj) * .85); width: var(--w); height: calc(var(--w) * .65); }
+.vlag-doek.hoofd.uj { bottom: calc(6px + var(--paal) - var(--w) / 2); }
+.vlag-doek.hoofd.geel { bottom: calc(6px + var(--paal) - var(--w) * .65); }
+.vlag-doek.bij.uj { --w: calc(var(--uj) * .6); bottom: calc(6px + var(--paal) - var(--uj) * .5525 - var(--w) / 2 - 3px); }
 .vlag:hover .vlag-doek, .vlag[aria-expanded="true"] .vlag-doek { transform: skewY(4deg) scaleX(.94); }
 .vlag-kroon { position: absolute; left: 0; bottom: calc(6px + var(--paal) - 2px); width: 17px; height: 13px; transform: rotate(-10deg); }
 .vlag-kroon svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -273,7 +275,7 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .kaart-onder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 10px 4px 0; font-family: var(--f-type); font-size: .85rem; color: var(--inkt); }
 .kaart-legenda { display: inline-flex; align-items: center; gap: 6px; }
 .kaart-legenda svg { width: 24px; height: 13px; flex: none; }
-.kaart-legenda:first-child svg { outline: 1px solid var(--inkt); }
+.kaart-legenda svg.uj { outline: 1px solid var(--inkt); }
 .kaart-uitleg { flex-basis: 100%; color: #5a5249; }
 
 .gigs { list-style: none; margin: 0; padding: 0; }

@@ -431,9 +431,9 @@
     return { x: (lon - KAART.west) * KX / b * 100, y: (KAART.noord - lat) / h * 100 };
   }
   var KROON_SVG = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 20 L1.5 6 L9.5 12 L16 2.5 L22.5 12 L30.5 6 L29 20 Z" fill="#ff7a00" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="19.5" width="26" height="3.2" rx="1" fill="#ff7a00" stroke="#1a1a1a" stroke-width="1.4"/></svg>';
-  var VLAG_UJ = '<svg class="vlag-doek uj" viewBox="0 0 60 30" aria-hidden="true"><use href="#union-jack"/></svg>';
-  var VLAG_GEEL = '<svg class="vlag-doek geel" viewBox="0 0 40 26" aria-hidden="true"><path d="M1 1 L39 4 Q35 13 39 22 L1 25 Z" fill="#f4c821" stroke="#1a1714" stroke-width="2" stroke-linejoin="round"/></svg>';
-  var kaartLaatste = null;
+  var VLAG_UJ = '<svg class="vlag-doek uj {r}" viewBox="0 0 60 30" aria-hidden="true"><use href="#union-jack"/></svg>';
+  var VLAG_GEEL = '<svg class="vlag-doek geel {r}" viewBox="0 0 40 26" aria-hidden="true"><path d="M1 1 L39 4 Q35 13 39 22 L1 25 Z" fill="#f4c821" stroke="#1a1714" stroke-width="2" stroke-linejoin="round"/></svg>';
+  var kaartLaatste = null; // vlag die de pop-up opende
   function kaartSluit(terug) {
     var pop = $('kaart-pop');
     if (!pop || pop.hidden) return;
@@ -534,8 +534,9 @@
       knop.setAttribute('aria-controls', 'kaart-pop');
       knop.setAttribute('aria-label', gr.gigs.length + ' ' + T(gr.gigs.length === 1 ? 'kaart.optreden' : 'kaart.optredens') + ' ' + gr.naam);
       var html = '<span class="vlag-paal" aria-hidden="true"></span>';
-      if (komt) html += VLAG_UJ;
-      if (was) html += VLAG_GEEL;
+      // Komend optreden: geel vlaggetje. Al gespeeld: Union Jack (klein eronder als er ook nog iets komt).
+      if (komt) html += VLAG_GEEL.replace('{r}', 'hoofd');
+      if (was) html += VLAG_UJ.replace('{r}', komt ? 'bij' : 'hoofd');
       if (gr.gigs.some(function (g) { return g.kroon && g.d >= vandaag; })) html += '<span class="vlag-kroon" aria-hidden="true">' + KROON_SVG + '</span>';
       html += '<span class="vlag-naam" aria-hidden="true"></span>';
       knop.innerHTML = html;
