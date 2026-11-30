@@ -50,7 +50,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&family=Special+Elite&family=Tinos:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261130a">
+<link rel="stylesheet" href="style.css?v=20261130c">
 </head>
 <body>
 
@@ -122,10 +122,32 @@
           <ol class="gigs gigs-oud" id="gigs-oud"></ol>
         </details>
       </div>
-      <figure class="tourposter">
-        <button type="button" id="poster-knop" data-ta="aria-label:tour.poster" aria-label="Vergroot de tourposter">
-          <img src="img/tourposter.jpg?v=20261130b" alt="Tourposter Pretty Vacant: 24-10 De Stadsgraaf Enschede, 27-11 Café De Flierefluiter Apeldoorn, 22-1 Wielercafé Doetinchem, 19-2 Jolly Jug Enschede, 13-3 Rebel Yell Breda, 2-4 't Zuidje Den Bosch, 10-4 Leuvenheim Live Leuvenheim, 27-4 De Flierefluiter Apeldoorn (Koningsdag), 28-5 Culucu Bar Kleve (Duitsland), 3-7 Stage Music Cafe Eindhoven, 2-10 Hèt Café Wervershoof" width="1128" height="1544" loading="lazy">
-        </button>
+      <figure class="tourkaart">
+        <span class="kaart-kop" data-t="kaart.kop">Waar we spelen</span>
+        <div class="kaart-vlak" id="kaart-vlak" role="group" aria-label="Tourkaart van Nederland en een stukje Duitsland">
+          <img src="img/kaart.svg?v=20261130c" alt="" width="1000" height="1084" loading="lazy">
+          <div class="kaart-pop" id="kaart-pop" role="dialog" aria-live="polite" hidden></div>
+        </div>
+        <figcaption class="kaart-onder">
+          <span class="kaart-legenda"><svg viewBox="0 0 60 30" aria-hidden="true"><use href="#union-jack"/></svg><span data-t="kaart.legenda.komt">Komt eraan</span></span>
+          <span class="kaart-legenda"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M1 1 L39 4 Q35 13 39 22 L1 25 Z" fill="#f4c821" stroke="#1a1714" stroke-width="2"/></svg><span data-t="kaart.legenda.gespeeld">Gespeeld</span></span>
+          <span class="kaart-uitleg" data-t="kaart.uitleg">Klik op een vlaggetje voor datum, tijd en adres.</span>
+        </figcaption>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="uj-rand"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+            <clipPath id="uj-diag"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+            <symbol id="union-jack" viewBox="0 0 60 30">
+              <g clip-path="url(#uj-rand)">
+                <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+                <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+                <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uj-diag)" stroke="#C8102E" stroke-width="4"/>
+                <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+                <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+              </g>
+            </symbol>
+          </defs>
+        </svg>
       </figure>
     </div>
   </section>
@@ -247,8 +269,8 @@
   <p id="lichtbak-tekst"></p>
 </dialog>
 
-<script src="gegevens.js?v=20261130a"></script>
-<script src="site.js?v=20261130a"></script>
+<script src="gegevens.js?v=20261130c"></script>
+<script src="site.js?v=20261130c"></script>
 <script>
   (function(d, s, id) {
     var js, fjs = d.getElementsByTagName(s)[0];

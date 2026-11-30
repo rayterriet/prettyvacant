@@ -51,22 +51,25 @@ const LEDEN = [
    voorprogramma en voorprogramma_tijd (mag je weglaten): naam en starttijd van de support-act
    prijs (mag je weglaten): toegangsprijs in euro's, bijvoorbeeld prijs: 10
    land (mag je weglaten): landcode voor optredens buiten Nederland, bijvoorbeeld land: 'DE'
+   adres en postcode (mag je weglaten): komen in de pop-up op de tourkaart en bij Google
+   ligging: [breedtegraad, lengtegraad] van de zaal, voor het vlaggetje op de tourkaart.
+     Opzoeken: klik in Google Maps met rechts op de zaal, de bovenste regel zijn de twee getallen.
+     Zonder ligging staat het optreden wel in de lijst maar niet op de kaart.
    kroon (mag je weglaten): kroon: true zet een oranje kroontje bij het optreden (Koningsdag)
-   De tourposter naast de lijst is img/tourposter.jpg. Nieuwe poster?
-   Upload hem met precies die naam, dan vervangt hij de oude.
+   Naast de lijst staat de tourkaart. Optredens in dezelfde plaats krijgen samen één vlaggetje.
    --------------------------------------------------------- */
 const TOUR = [
-  { datum: '2026-10-24', tijd: '22:30', zaal: 'De Stadsgraaf', plaats: 'Enschede', voorprogramma: 'RUK', voorprogramma_tijd: '21:00', status: 'gratis' },
-  { datum: '2026-11-27', tijd: '21:00', zaal: 'Café De Flierefluiter', plaats: 'Apeldoorn', status: 'gratis' },
-  { datum: '2027-01-22', zaal: 'Wielercafé', plaats: 'Doetinchem', status: 'gratis' },
-  { datum: '2027-02-19', zaal: 'Jolly Jug', plaats: 'Enschede', status: 'gratis' },
-  { datum: '2027-03-13', tijd: '21:00', zaal: 'Rebel Yell', plaats: 'Breda', status: 'gratis' },
-  { datum: '2027-04-02', tijd: '20:00', zaal: "'t Zuidje", plaats: 'Den Bosch', status: 'gratis' },
-  { datum: '2027-04-10', zaal: 'Leuvenheim Live', plaats: 'Leuvenheim', status: 'gratis' },
-  { datum: '2027-04-27', tijd: '16:00', zaal: 'Café De Flierefluiter', plaats: 'Apeldoorn', status: 'gratis', kroon: true },
-  { datum: '2027-05-28', zaal: 'Culucu Bar', adres: 'Hohe Straße 123', postcode: '47533', plaats: 'Kleve (Duitsland)', plaats_en: 'Kleve (Germany)', plaats_de: 'Kleve', land: 'DE', status: 'gratis' },
-  { datum: '2027-07-03', tijd: '21:00', zaal: 'Stage Music Cafe', plaats: 'Eindhoven', status: 'gratis' },
-  { datum: '2027-10-02', tijd: '20:00', zaal: 'Hèt Café van Wervershoof', adres: 'Dorpsstraat 76', plaats: 'Wervershoof', prijs: 5 },
+  { datum: '2026-10-24', tijd: '22:30', zaal: 'De Stadsgraaf', plaats: 'Enschede', voorprogramma: 'RUK', voorprogramma_tijd: '21:00', status: 'gratis', adres: 'Stadsgravenstraat 47', postcode: '7511 EP', ligging: [52.2203, 6.8925] },
+  { datum: '2026-11-27', tijd: '21:00', zaal: 'Café De Flierefluiter', plaats: 'Apeldoorn', status: 'gratis', adres: 'Marktstraat 22', postcode: '7311 LH', ligging: [52.2116, 5.9655] },
+  { datum: '2027-01-22', zaal: 'Wielercafé', plaats: 'Doetinchem', status: 'gratis', adres: 'Spinbaan 21C', ligging: [51.9640, 6.2890] },
+  { datum: '2027-02-19', zaal: 'Jolly Jug', plaats: 'Enschede', status: 'gratis', adres: 'Oude Markt 10', postcode: '7511 GA', ligging: [52.2212, 6.8948] },
+  { datum: '2027-03-13', tijd: '21:00', zaal: 'Rebel Yell', plaats: 'Breda', status: 'gratis', ligging: [51.5890, 4.7760] },
+  { datum: '2027-04-02', tijd: '20:00', zaal: "'t Zuidje", plaats: 'Den Bosch', status: 'gratis', ligging: [51.6880, 5.3040] },
+  { datum: '2027-04-10', zaal: 'Leuvenheim Live', plaats: 'Leuvenheim', status: 'gratis', ligging: [52.0640, 6.1640] },
+  { datum: '2027-04-27', tijd: '16:00', zaal: 'Café De Flierefluiter', plaats: 'Apeldoorn', status: 'gratis', kroon: true, adres: 'Marktstraat 22', postcode: '7311 LH', ligging: [52.2116, 5.9655] },
+  { datum: '2027-05-28', zaal: 'Culucu Bar', adres: 'Hohe Straße 123', postcode: '47533', plaats: 'Kleve (Duitsland)', plaats_en: 'Kleve (Germany)', plaats_de: 'Kleve', land: 'DE', status: 'gratis', ligging: [51.8030, 6.1150] },
+  { datum: '2027-07-03', tijd: '21:00', zaal: 'Stage Music Cafe', plaats: 'Eindhoven', status: 'gratis', adres: 'Stratumseind 25', postcode: '5611 EN', ligging: [51.4378, 5.4838] },
+  { datum: '2027-10-02', tijd: '20:00', zaal: 'Hèt Café van Wervershoof', adres: 'Dorpsstraat 76', plaats: 'Wervershoof', prijs: 5, ligging: [52.7305, 5.1600] },
   // Nieuw optreden? Kopieer een regel hierboven en pas hem aan, bijvoorbeeld:
   // { datum: '2027-05-15', tijd: '21:30', zaal: 'Naam zaal', plaats: 'Stad', tickets: 'https://...' },
 ];

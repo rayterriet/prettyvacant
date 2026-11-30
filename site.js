@@ -46,6 +46,9 @@
       'tour.eerder': 'Eerder gespeeld',
       'tour.poster': 'Vergroot de tourposter',
       'tour.postertitel': 'Tourposter',
+      'kaart.kop': 'Waar we spelen', 'kaart.uitleg': 'Klik op een vlaggetje voor datum, tijd en adres.', 'kaart.legenda.komt': 'Komt eraan', 'kaart.legenda.gespeeld': 'Gespeeld',
+      'kaart.route': 'Route', 'kaart.gespeeld': 'Gespeeld', 'kaart.sluit': 'Sluiten', 'kaart.label': 'Tourkaart van Nederland en een stukje Duitsland',
+      'kaart.zee': 'Noordzee', 'kaart.nl': 'Nederland', 'kaart.de': 'Duitsland', 'kaart.be': 'België', 'kaart.optredens': 'optredens in', 'kaart.optreden': 'optreden in',
       'uur': ' uur',
       'voorprogramma': 'Voorprogramma',
       'chip.voorbeeld': 'Voorbeeld', 'chip.uitverkocht': 'Uitverkocht', 'chip.gratis': 'Gratis', 'chip.besloten': 'Besloten', 'chip.tickets': 'Tickets', 'chip.prijs': 'Entree € {p}',
@@ -101,6 +104,9 @@
       'tour.eerder': 'Previous shows',
       'tour.poster': 'Enlarge the tour poster',
       'tour.postertitel': 'Tour poster',
+      'kaart.kop': 'Where we play', 'kaart.uitleg': 'Click a flag for date, time and address.', 'kaart.legenda.komt': 'Coming up', 'kaart.legenda.gespeeld': 'Played',
+      'kaart.route': 'Directions', 'kaart.gespeeld': 'Played', 'kaart.sluit': 'Close', 'kaart.label': 'Tour map of the Netherlands and part of Germany',
+      'kaart.zee': 'North Sea', 'kaart.nl': 'Netherlands', 'kaart.de': 'Germany', 'kaart.be': 'Belgium', 'kaart.optredens': 'shows in', 'kaart.optreden': 'show in',
       'uur': '',
       'voorprogramma': 'Support',
       'chip.voorbeeld': 'Example', 'chip.uitverkocht': 'Sold out', 'chip.gratis': 'Free entry', 'chip.besloten': 'Private', 'chip.tickets': 'Tickets', 'chip.prijs': 'Entry € {p}',
@@ -156,6 +162,9 @@
       'tour.eerder': 'Bisherige Konzerte',
       'tour.poster': 'Tourposter vergrößern',
       'tour.postertitel': 'Tourposter',
+      'kaart.kop': 'Wo wir spielen', 'kaart.uitleg': 'Klick auf ein Fähnchen für Datum, Uhrzeit und Adresse.', 'kaart.legenda.komt': 'Demnächst', 'kaart.legenda.gespeeld': 'Gespielt',
+      'kaart.route': 'Route', 'kaart.gespeeld': 'Gespielt', 'kaart.sluit': 'Schließen', 'kaart.label': 'Tourkarte der Niederlande und eines Teils von Deutschland',
+      'kaart.zee': 'Nordsee', 'kaart.nl': 'Niederlande', 'kaart.de': 'Deutschland', 'kaart.be': 'Belgien', 'kaart.optredens': 'Konzerte in', 'kaart.optreden': 'Konzert in',
       'uur': ' Uhr',
       'voorprogramma': 'Vorband',
       'chip.voorbeeld': 'Beispiel', 'chip.uitverkocht': 'Ausverkauft', 'chip.gratis': 'Eintritt frei', 'chip.besloten': 'Geschlossene Gesellschaft', 'chip.tickets': 'Tickets', 'chip.prijs': 'Eintritt {p} €',
@@ -410,12 +419,173 @@
     });
     $('fotos-leeg').hidden = $('foto-grid').children.length > 0;
   }
-  $('poster-knop').addEventListener('click', function () {
-    var img = this.querySelector('img');
-    toon(img.src, img.alt, T('tour.postertitel'));
-  });
   $('sluit').addEventListener('click', function () { lb.close ? lb.close() : lb.removeAttribute('open'); });
   lb.addEventListener('click', function (e) { if (e.target === lb && lb.close) lb.close(); });
+
+  /* ---------- Tourkaart ---------- */
+  // Grenzen van img/kaart.svg (gelijk aan scripts/maak_kaart.py).
+  var KAART = { west: 3.3, oost: 7.6, zuid: 50.72, noord: 53.58 };
+  var KX = Math.cos((KAART.zuid + KAART.noord) / 2 * Math.PI / 180);
+  function opKaart(lat, lon) {
+    var b = (KAART.oost - KAART.west) * KX, h = KAART.noord - KAART.zuid;
+    return { x: (lon - KAART.west) * KX / b * 100, y: (KAART.noord - lat) / h * 100 };
+  }
+  var KROON_SVG = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 20 L1.5 6 L9.5 12 L16 2.5 L22.5 12 L30.5 6 L29 20 Z" fill="#ff7a00" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="19.5" width="26" height="3.2" rx="1" fill="#ff7a00" stroke="#1a1a1a" stroke-width="1.4"/></svg>';
+  var VLAG_UJ = '<svg class="vlag-doek uj" viewBox="0 0 60 30" aria-hidden="true"><use href="#union-jack"/></svg>';
+  var VLAG_GEEL = '<svg class="vlag-doek geel" viewBox="0 0 40 26" aria-hidden="true"><path d="M1 1 L39 4 Q35 13 39 22 L1 25 Z" fill="#f4c821" stroke="#1a1714" stroke-width="2" stroke-linejoin="round"/></svg>';
+  var kaartLaatste = null;
+  function kaartSluit(terug) {
+    var pop = $('kaart-pop');
+    if (!pop || pop.hidden) return;
+    pop.hidden = true;
+    document.querySelectorAll('.vlag[aria-expanded="true"]').forEach(function (v) { v.setAttribute('aria-expanded', 'false'); });
+    if (terug && kaartLaatste) kaartLaatste.focus();
+  }
+  function kaartOpen(knop, groep) {
+    var pop = $('kaart-pop'), vlak = $('kaart-vlak');
+    kaartSluit(false);
+    kaartLaatste = knop;
+    knop.setAttribute('aria-expanded', 'true');
+    pop.replaceChildren();
+    var sluit = el('button', 'kaart-pop-sluit', '×');
+    sluit.type = 'button'; sluit.setAttribute('aria-label', T('kaart.sluit'));
+    sluit.addEventListener('click', function () { kaartSluit(true); });
+    pop.appendChild(sluit);
+    pop.appendChild(el('h3', 'kaart-pop-plaats', groep.naam));
+    var M = T('maanden'), D = T('dagen');
+    groep.gigs.forEach(function (g) {
+      var item = el('div', 'kaart-pop-gig' + (g.d < vandaag ? ' is-gespeeld' : ''));
+      var dat = D[g.d.getDay()] + ' ' + g.d.getDate() + ' ' + M[g.d.getMonth()] + ' ' + g.d.getFullYear();
+      if (g.tijd) dat += ', ' + g.tijd + T('uur');
+      item.appendChild(el('div', 'kaart-pop-datum', dat));
+      var zaal = el('div', 'kaart-pop-zaal', V(g, 'zaal') || '');
+      if (g.kroon) {
+        var kr = el('span', 'gig-kroon'); kr.innerHTML = KROON_SVG;
+        kr.title = { nl: 'Koningsdag', en: "King's Day", de: 'Königstag' }[taal] || 'Koningsdag';
+        zaal.appendChild(document.createTextNode(' ')); zaal.appendChild(kr);
+      }
+      item.appendChild(zaal);
+      var plaats = String(V(g, 'plaats') || '').replace(/\s*\(.*\)$/, '');
+      var adres = [g.adres, [g.postcode, plaats].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      item.appendChild(el('div', 'kaart-pop-adres', adres));
+      var rij = el('div', 'kaart-pop-rij');
+      if (g.d < vandaag) rij.appendChild(el('span', 'chip kaart-gespeeld', T('kaart.gespeeld')));
+      else if (g.status === 'gratis') rij.appendChild(el('span', 'chip gratis', T('chip.gratis')));
+      else if (g.prijs != null) rij.appendChild(el('span', 'chip gratis', T('chip.prijs').replace('{p}', String(g.prijs).replace('.', taal === 'en' ? '.' : ','))));
+      if (g.tickets && g.d >= vandaag) { var tk = el('a', 'chip', T('chip.tickets')); tk.href = g.tickets; tk.target = '_blank'; tk.rel = 'noopener'; rij.appendChild(tk); }
+      var land = g.land === 'DE' ? 'Deutschland' : 'Nederland';
+      var route = el('a', 'kaart-route', T('kaart.route') + ' ↗');
+      route.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([g.zaal, g.adres, [g.postcode, String(g.plaats || '').replace(/\s*\(.*\)$/, '')].filter(Boolean).join(' '), land].filter(Boolean).join(', '));
+      route.target = '_blank'; route.rel = 'noopener';
+      rij.appendChild(route);
+      item.appendChild(rij);
+      pop.appendChild(item);
+    });
+    pop.hidden = false;
+    // Plaats de pop-up naast het vlaggetje, binnen de kaart.
+    var vb = vlak.getBoundingClientRect(), kb = knop.getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var x = kb.left - vb.left + kb.width / 2 - pw / 2;
+    x = Math.max(8, Math.min(x, vb.width - pw - 8));
+    var y = kb.top - vb.top - ph - 10;
+    if (y < 8) y = kb.bottom - vb.top + 10;
+    y = Math.max(8, Math.min(y, vb.height - ph - 8));
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+    sluit.focus({ preventScroll: true });
+  }
+  function kaart() {
+    var vlak = $('kaart-vlak');
+    if (!vlak) return;
+    vlak.querySelectorAll('.vlag, .kaart-land').forEach(function (n) { n.remove(); });
+    kaartSluit(false);
+    vlak.setAttribute('aria-label', T('kaart.label'));
+    [['kaart.zee', 53.05, 3.95], ['kaart.nl', 52.86, 6.2], ['kaart.de', 51.55, 6.9], ['kaart.be', 50.98, 4.35]].forEach(function (l) {
+      var p = opKaart(l[1], l[2]);
+      var n = el('span', 'kaart-land', T(l[0]));
+      n.setAttribute('aria-hidden', 'true');
+      n.style.left = p.x + '%'; n.style.top = p.y + '%';
+      vlak.appendChild(n);
+    });
+    var groepen = {}, volgorde = [];
+    gigs.forEach(function (g) {
+      if (!g.ligging || g.ligging.length !== 2) return;
+      var k = String(g.plaats || g.zaal).replace(/\s*\(.*\)$/, '');
+      if (!groepen[k]) { groepen[k] = { naam: String(V(g, 'plaats') || '').replace(/\s*\(.*\)$/, '') || k, gigs: [] }; volgorde.push(k); }
+      groepen[k].gigs.push(g);
+    });
+    volgorde.forEach(function (k) {
+      var gr = groepen[k];
+      var lat = 0, lon = 0;
+      gr.gigs.forEach(function (g) { lat += g.ligging[0]; lon += g.ligging[1]; });
+      var p = opKaart(lat / gr.gigs.length, lon / gr.gigs.length);
+      if (p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100) return;
+      var komt = gr.gigs.some(function (g) { return g.d >= vandaag; });
+      var was = gr.gigs.some(function (g) { return g.d < vandaag; });
+      var knop = el('button', 'vlag' + (komt ? ' komt' : ' gespeeld'));
+      knop.type = 'button';
+      knop.style.left = p.x + '%'; knop.style.top = p.y + '%';
+      knop.setAttribute('aria-expanded', 'false');
+      knop.setAttribute('aria-controls', 'kaart-pop');
+      knop.setAttribute('aria-label', gr.gigs.length + ' ' + T(gr.gigs.length === 1 ? 'kaart.optreden' : 'kaart.optredens') + ' ' + gr.naam);
+      var html = '<span class="vlag-paal" aria-hidden="true"></span>';
+      if (komt) html += VLAG_UJ;
+      if (was) html += VLAG_GEEL;
+      if (gr.gigs.some(function (g) { return g.kroon && g.d >= vandaag; })) html += '<span class="vlag-kroon" aria-hidden="true">' + KROON_SVG + '</span>';
+      html += '<span class="vlag-naam" aria-hidden="true"></span>';
+      knop.innerHTML = html;
+      knop.querySelector('.vlag-naam').textContent = gr.naam;
+      knop.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (knop.getAttribute('aria-expanded') === 'true') kaartSluit(false); else kaartOpen(knop, gr);
+      });
+      knop.dataset.y = p.y;
+      vlak.appendChild(knop);
+    });
+    kaartNamen();
+  }
+  // Zet plaatsnamen zo neer dat ze niet over elkaar of over een vlaggetje vallen.
+  function kaartNamen() {
+    var vlak = $('kaart-vlak');
+    if (!vlak) return;
+    var knoppen = Array.from(vlak.querySelectorAll('.vlag'));
+    knoppen.sort(function (a, b) { return a.dataset.y - b.dataset.y; });
+    knoppen.forEach(function (k, i) { k.style.zIndex = 1; vlak.appendChild(k); });
+    var bezet = [];
+    knoppen.forEach(function (k) {
+      k.querySelectorAll('.vlag-doek, .vlag-paal, .vlag-kroon').forEach(function (d) { bezet.push(d.getBoundingClientRect()); });
+    });
+    var vb = vlak.getBoundingClientRect();
+    function overlap(r) {
+      var t = 0;
+      if (r.left < vb.left || r.right > vb.right || r.top < vb.top || r.bottom > vb.bottom) t += 5000;
+      bezet.forEach(function (q) {
+        var w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+        if (w > 0 && h > 0) t += w * h;
+      });
+      return t;
+    }
+    var opties = ['', 'naam-rechts', 'naam-links', 'naam-boven'];
+    knoppen.forEach(function (k) {
+      var naam = k.querySelector('.vlag-naam'), beste = '', min = Infinity;
+      opties.forEach(function (o) {
+        opties.forEach(function (x) { if (x) k.classList.remove(x); });
+        if (o) k.classList.add(o);
+        var t = overlap(naam.getBoundingClientRect());
+        if (t < min - 1) { min = t; beste = o; }
+      });
+      opties.forEach(function (x) { if (x) k.classList.remove(x); });
+      if (beste) k.classList.add(beste);
+      bezet.push(naam.getBoundingClientRect());
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var pop = $('kaart-pop');
+    if (pop && !pop.hidden && !pop.contains(e.target)) kaartSluit(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kaartSluit(true); });
+  var kaartTimer;
+  window.addEventListener('resize', function () { kaartSluit(false); clearTimeout(kaartTimer); kaartTimer = setTimeout(kaartNamen, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(kaartNamen);
 
   /* ---------- Riders ---------- */
   function riders() {
@@ -616,7 +786,7 @@
 
   /* ---------- Alles tekenen, en opnieuw bij taalwissel ---------- */
   function teken() {
-    vasteTeksten(); contactPersoon(); knipKoppen(); band(); tour(); video(); fotos(); riders(); tekenTracks(); nieuws();
+    vasteTeksten(); contactPersoon(); knipKoppen(); band(); tour(); kaart(); video(); fotos(); riders(); tekenTracks(); nieuws();
   }
   document.querySelectorAll('[data-lang]').forEach(function (b) {
     b.addEventListener('click', function () {

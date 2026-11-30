@@ -196,7 +196,7 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 }
 .tour::before { content: ""; position: absolute; inset: 0; background: rgba(20, 16, 18, .35); }
 .tour-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-@media (max-width: 880px) { .tour-grid { grid-template-columns: 1fr; } .tourposter { max-width: 560px; justify-self: center; } }
+@media (max-width: 880px) { .tour-grid { grid-template-columns: 1fr; } .tourkaart { width: 100%; max-width: 560px; justify-self: center; } }
 .papier {
   position: relative; min-width: 0;
   background: var(--papier); color: var(--inkt);
@@ -210,10 +210,70 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 }
 .papier::before { left: 8%; transform: rotate(-6deg); }
 .papier::after { right: 8%; transform: rotate(5deg); }
-.tourposter { margin: 0; transform: rotate(1.6deg); }
-.tourposter button { all: unset; cursor: zoom-in; display: block; }
-.tourposter button:focus-visible { outline: 3px solid var(--geel); outline-offset: 4px; }
-.tourposter img { border: 8px solid var(--papier); box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.tourkaart { position: relative; margin: 0; transform: rotate(1.2deg); background: var(--papier); padding: 8px 8px 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); min-width: 0; }
+.kaart-kop {
+  position: absolute; z-index: 3; top: -14px; left: 18px; transform: rotate(-3deg);
+  font-family: var(--f-display); text-transform: uppercase; letter-spacing: .05em; font-size: clamp(1.1rem, 2.6vw, 1.45rem);
+  background: var(--zwart); color: var(--geel); padding: 4px 14px; box-shadow: 0 3px 8px rgba(0,0,0,.35);
+}
+.kaart-vlak { position: relative; container-type: inline-size; }
+.kaart-vlak > img { width: 100%; height: auto; display: block; }
+.kaart-land {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-family: var(--f-type); text-transform: uppercase; letter-spacing: .35em; font-size: clamp(.6rem, 2.3cqi, .9rem); color: rgba(26, 23, 20, .5);
+}
+.kaart-vlak { --paal: clamp(24px, 5.6cqi, 36px); --uj: clamp(24px, 5.4cqi, 34px); --vg: clamp(16px, 3.8cqi, 24px); }
+.vlag {
+  all: unset; position: absolute; z-index: 1; cursor: pointer; box-sizing: border-box;
+  /* het ankerpunt (voet van de paal) ligt 8px van links en 6px van onder */
+  width: calc(var(--uj) + 12px); height: calc(var(--paal) + 10px); margin: calc(-1 * var(--paal) - 4px) 0 0 -8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.vlag-paal { position: absolute; left: 6.5px; bottom: 6px; width: 3px; height: var(--paal); background: var(--inkt); border-radius: 2px; }
+.vlag-paal::after { content: ""; position: absolute; left: -3px; bottom: -3px; width: 9px; height: 5px; border-radius: 50%; background: rgba(26,23,20,.45); }
+.vlag-doek { position: absolute; left: 9px; display: block; transform-origin: left center; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)); transition: transform .25s; transform: skewY(-4deg); }
+.vlag-doek.uj { width: var(--uj); height: calc(var(--uj) / 2); bottom: calc(6px + var(--paal) - var(--uj) / 2); outline: 1.5px solid var(--inkt); }
+.vlag-doek.geel { width: var(--vg); height: calc(var(--vg) * .65); bottom: calc(6px + var(--paal) - var(--vg) * .65); }
+.vlag.komt .vlag-doek.geel { width: calc(var(--vg) * .8); height: calc(var(--vg) * .52); bottom: calc(6px + var(--paal) - var(--uj) / 2 - var(--vg) * .52 - 2px); }
+.vlag:hover .vlag-doek, .vlag[aria-expanded="true"] .vlag-doek { transform: skewY(4deg) scaleX(.94); }
+.vlag-kroon { position: absolute; left: 0; bottom: calc(6px + var(--paal) - 2px); width: 17px; height: 13px; transform: rotate(-10deg); }
+.vlag-kroon svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.vlag-naam {
+  position: absolute; top: calc(100% - 3px); left: 8px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font-family: var(--f-display); text-transform: uppercase; letter-spacing: .03em; font-size: clamp(.6rem, 2.3cqi, .85rem); line-height: 1;
+  color: var(--inkt); background: rgba(244, 236, 214, .88); padding: 2px 4px;
+}
+.vlag.naam-rechts .vlag-naam { top: calc(100% - 16px); left: 14px; transform: none; }
+.vlag.naam-links .vlag-naam { top: calc(100% - 16px); left: 2px; transform: translateX(-100%); }
+.vlag.naam-boven .vlag-naam { top: auto; bottom: calc(100% + 2px); }
+.vlag.gespeeld .vlag-naam { color: #6b6155; }
+.vlag:focus-visible .vlag-paal { outline: 3px solid var(--roze); outline-offset: 3px; }
+.vlag[aria-expanded="true"] { z-index: 2; }
+.vlag[aria-expanded="true"] .vlag-naam { background: var(--zwart); color: var(--geel); }
+.kaart-pop {
+  position: absolute; z-index: 4; width: min(270px, calc(100% - 16px)); box-sizing: border-box;
+  background: var(--wit); color: var(--inkt); padding: 14px 16px 12px; border: 2px solid var(--inkt);
+  box-shadow: 4px 6px 0 rgba(26, 23, 20, .85); transform: rotate(-.6deg);
+}
+.kaart-pop[hidden] { display: none; }
+.kaart-pop-sluit { all: unset; position: absolute; top: 2px; right: 8px; font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 2px 4px; }
+.kaart-pop-sluit:focus-visible { outline: 2px solid var(--roze); }
+.kaart-pop-plaats { margin: 0 24px 6px 0; font-family: var(--f-display); text-transform: uppercase; font-size: 1.35rem; line-height: 1.05; font-weight: 400; }
+.kaart-pop-gig { padding-top: 8px; margin-top: 8px; border-top: 2px dashed rgba(26, 23, 20, .25); }
+.kaart-pop-plaats + .kaart-pop-gig { border-top: 0; margin-top: 0; padding-top: 0; }
+.kaart-pop-datum { font-family: var(--f-display); color: var(--roze); font-size: 1.05rem; line-height: 1.15; }
+.kaart-pop-zaal { font-family: var(--f-display); text-transform: uppercase; font-size: 1.1rem; line-height: 1.15; }
+.kaart-pop-adres { font-family: var(--f-serif); font-size: .92rem; color: #5a5249; }
+.kaart-pop-rij { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.kaart-pop-rij .chip { font-size: .8rem; padding: 3px 9px; }
+.chip.kaart-gespeeld { background: #d9cfb6; color: #5a5249; }
+.kaart-pop-gig.is-gespeeld .kaart-pop-datum { color: #8a7f70; text-decoration: line-through; text-decoration-color: var(--roze); text-decoration-thickness: 2px; }
+.kaart-route { font-family: var(--f-type); font-size: .88rem; color: var(--roze-diep); font-weight: 700; }
+.kaart-onder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 10px 4px 0; font-family: var(--f-type); font-size: .85rem; color: var(--inkt); }
+.kaart-legenda { display: inline-flex; align-items: center; gap: 6px; }
+.kaart-legenda svg { width: 24px; height: 13px; flex: none; }
+.kaart-legenda:first-child svg { outline: 1px solid var(--inkt); }
+.kaart-uitleg { flex-basis: 100%; color: #5a5249; }
 
 .gigs { list-style: none; margin: 0; padding: 0; }
 .gig {
