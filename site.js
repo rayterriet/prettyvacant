@@ -485,11 +485,17 @@
     // Plaats de pop-up naast het vlaggetje, binnen de kaart.
     var vb = vlak.getBoundingClientRect(), kb = knop.getBoundingClientRect();
     var pw = pop.offsetWidth, ph = pop.offsetHeight;
-    var x = kb.left - vb.left + kb.width / 2 - pw / 2;
-    x = Math.max(8, Math.min(x, vb.width - pw - 8));
-    var y = kb.top - vb.top - ph - 10;
-    if (y < 8) y = kb.bottom - vb.top + 10;
-    y = Math.max(8, Math.min(y, vb.height - ph - 8));
+    var fl = kb.left - vb.left, ft = kb.top - vb.top, fr = fl + kb.width, fb = ft + kb.height;
+    function klem(v, max) { return Math.max(8, Math.min(v, max - 8)); }
+    var cx = klem(fl + kb.width / 2 - pw / 2, vb.width - pw), cy = klem(ft + kb.height / 2 - ph / 2, vb.height - ph);
+    var keuzes = [
+      [cx, ft - ph - 8, ft - ph - 8 >= 8],
+      [cx, fb + 8, fb + 8 + ph <= vb.height - 8],
+      [fr + 8, cy, fr + 8 + pw <= vb.width - 8],
+      [fl - pw - 8, cy, fl - pw - 8 >= 8]
+    ];
+    var k = keuzes.filter(function (q) { return q[2]; })[0] || [cx, klem(fb + 8, vb.height - ph)];
+    var x = k[0], y = k[1];
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
     sluit.focus({ preventScroll: true });
   }
@@ -501,7 +507,7 @@
     vlak.setAttribute('aria-label', T('kaart.label'));
     [['kaart.zee', 53.05, 3.95], ['kaart.nl', 52.86, 6.2], ['kaart.de', 51.55, 6.9], ['kaart.be', 50.98, 4.35]].forEach(function (l) {
       var p = opKaart(l[1], l[2]);
-      var n = el('span', 'kaart-land', T(l[0]));
+      var n = el('span', 'kaart-land' + (l[0] === 'kaart.zee' ? ' zee' : ''), T(l[0]));
       n.setAttribute('aria-hidden', 'true');
       n.style.left = p.x + '%'; n.style.top = p.y + '%';
       vlak.appendChild(n);

@@ -210,7 +210,7 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 }
 .papier::before { left: 8%; transform: rotate(-6deg); }
 .papier::after { right: 8%; transform: rotate(5deg); }
-.tourkaart { position: relative; margin: 0; transform: rotate(1.2deg); background: var(--papier); padding: 8px 8px 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); min-width: 0; }
+.tourkaart { position: relative; margin: 0; transform: rotate(1.2deg); background: #e6d9b8; padding: 8px 8px 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); min-width: 0; }
 .kaart-kop {
   position: absolute; z-index: 3; top: -14px; left: 18px; transform: rotate(-3deg);
   font-family: var(--f-display); text-transform: uppercase; letter-spacing: .05em; font-size: clamp(1.1rem, 2.6vw, 1.45rem);
@@ -220,8 +220,9 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .kaart-vlak > img { width: 100%; height: auto; display: block; }
 .kaart-land {
   position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
-  font-family: var(--f-type); text-transform: uppercase; letter-spacing: .35em; font-size: clamp(.6rem, 2.3cqi, .9rem); color: rgba(26, 23, 20, .5);
+  font-family: var(--f-type); text-transform: uppercase; letter-spacing: .35em; font-size: clamp(.6rem, 2.3cqi, .9rem); color: rgba(58, 36, 16, .6);
 }
+.kaart-land.zee { color: rgba(240, 230, 205, .62); }
 .kaart-vlak { --paal: clamp(24px, 5.6cqi, 36px); --uj: clamp(24px, 5.4cqi, 34px); --vg: clamp(16px, 3.8cqi, 24px); }
 .vlag {
   all: unset; position: absolute; z-index: 1; cursor: pointer; box-sizing: border-box;
@@ -241,7 +242,7 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .vlag-naam {
   position: absolute; top: calc(100% - 3px); left: 8px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
   font-family: var(--f-display); text-transform: uppercase; letter-spacing: .03em; font-size: clamp(.6rem, 2.3cqi, .85rem); line-height: 1;
-  color: var(--inkt); background: rgba(244, 236, 214, .88); padding: 2px 4px;
+  color: #24170c; background: rgba(236, 223, 189, .9); padding: 2px 4px; box-shadow: 1px 1px 0 rgba(42, 26, 12, .35);
 }
 .vlag.naam-rechts .vlag-naam { top: calc(100% - 16px); left: 14px; transform: none; }
 .vlag.naam-links .vlag-naam { top: calc(100% - 16px); left: 2px; transform: translateX(-100%); }
@@ -252,8 +253,8 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .vlag[aria-expanded="true"] .vlag-naam { background: var(--zwart); color: var(--geel); }
 .kaart-pop {
   position: absolute; z-index: 4; width: min(270px, calc(100% - 16px)); box-sizing: border-box;
-  background: var(--wit); color: var(--inkt); padding: 14px 16px 12px; border: 2px solid var(--inkt);
-  box-shadow: 4px 6px 0 rgba(26, 23, 20, .85); transform: rotate(-.6deg);
+  background: #f2e7c9 radial-gradient(circle at 85% 15%, rgba(140, 95, 40, .14), transparent 60%); color: var(--inkt); padding: 14px 16px 12px; border: 2px solid #3a2a1a;
+  box-shadow: 4px 6px 0 rgba(42, 26, 12, .8); transform: rotate(-.6deg);
 }
 .kaart-pop[hidden] { display: none; }
 .kaart-pop-sluit { all: unset; position: absolute; top: 2px; right: 8px; font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 2px 4px; }
