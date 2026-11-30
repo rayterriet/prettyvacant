@@ -293,7 +293,15 @@
     t.setAttribute('datetime', g.datum);
     li.appendChild(t);
     var wat = el('div', 'gig-wat');
-    wat.appendChild(el('div', 'gig-zaal', V(g, 'zaal') || ''));
+    var zaal = el('div', 'gig-zaal', V(g, 'zaal') || '');
+    if (g.kroon) {
+      var kt = { nl: 'Koningsdag', en: "King's Day", de: 'Königstag' }[taal] || 'Koningsdag';
+      var kr = el('span', 'gig-kroon');
+      kr.title = kt; kr.setAttribute('role', 'img'); kr.setAttribute('aria-label', kt);
+      kr.innerHTML = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 20 L1.5 6 L9.5 12 L16 2.5 L22.5 12 L30.5 6 L29 20 Z" fill="#ff7a00" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="19.5" width="26" height="3.2" rx="1" fill="#ff7a00" stroke="#1a1a1a" stroke-width="1.4"/><circle cx="1.5" cy="6" r="1.6" fill="#ff7a00" stroke="#1a1a1a"/><circle cx="16" cy="2.5" r="1.6" fill="#ff7a00" stroke="#1a1a1a"/><circle cx="30.5" cy="6" r="1.6" fill="#ff7a00" stroke="#1a1a1a"/></svg>';
+      zaal.appendChild(document.createTextNode(' ')); zaal.appendChild(kr);
+    }
+    wat.appendChild(zaal);
     var meta = D[g.d.getDay()] + ' ' + g.d.getDate() + ' ' + M[g.d.getMonth()] + ' ' + g.d.getFullYear();
     if (g.plaats) meta += ', ' + V(g, 'plaats');
     if (g.tijd) meta += ', ' + g.tijd + T('uur');
