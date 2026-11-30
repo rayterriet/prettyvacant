@@ -253,6 +253,23 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .vlag:focus-visible .vlag-paal { outline: 3px solid var(--roze); outline-offset: 3px; }
 .vlag[aria-expanded="true"] { z-index: 2; }
 .vlag[aria-expanded="true"] .vlag-naam { background: var(--zwart); color: var(--geel); }
+.kaart-titel {
+  position: absolute; z-index: 1; top: 5.5%; left: 3%; right: 3%; text-align: center; pointer-events: none;
+  transform: rotate(-1.5deg); filter: drop-shadow(2px 3px 2px rgba(20, 12, 4, .45));
+}
+.kaart-titel .ransom { display: block; line-height: 1.05; white-space: nowrap; text-wrap: nowrap; }
+.kaart-titel-r1 { font-size: clamp(.8rem, 4.7cqi, 1.75rem); }
+.kaart-titel-r2 { font-size: clamp(.7rem, 3.9cqi, 1.45rem); margin-top: .12em; transform: rotate(2deg); }
+.kaart-titel .woord + .woord { margin-left: .22em; }
+.kaart-titel .rl { padding: .06em .09em .02em; margin: 0 .02em; color: var(--zwart); background: var(--wit); font-family: var(--f-display); }
+.kaart-titel .rl.zw { background: var(--zwart); color: var(--wit); }
+.kaart-titel .rl.ro { background: var(--roze); color: var(--geel); }
+.kaart-titel .rl.ge { background: var(--geel); color: var(--zwart); }
+.kaart-titel .rl.wi { background: var(--wit); color: var(--zwart); }
+.kaart-titel .rl.kaal { background: #e9dcc0; color: #b3171d; }
+.kaart-titel .rl.f2 { font-family: var(--f-serif); font-weight: 700; }
+.kaart-titel .rl.f3 { font-family: var(--f-type); }
+.kaart-titel .rl.f4 { font-family: var(--f-tekst); font-weight: 800; }
 .kaart-pop {
   position: absolute; z-index: 4; width: min(270px, calc(100% - 16px)); box-sizing: border-box;
   background: #f2e7c9 radial-gradient(circle at 85% 15%, rgba(140, 95, 40, .14), transparent 60%); color: var(--inkt); padding: 14px 16px 12px; border: 2px solid #3a2a1a;

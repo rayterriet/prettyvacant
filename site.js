@@ -505,7 +505,7 @@
     vlak.querySelectorAll('.vlag, .kaart-land').forEach(function (n) { n.remove(); });
     kaartSluit(false);
     vlak.setAttribute('aria-label', T('kaart.label'));
-    [['kaart.zee', 53.05, 3.95], ['kaart.nl', 52.86, 6.2], ['kaart.de', 51.55, 6.9], ['kaart.be', 50.98, 4.35]].forEach(function (l) {
+    [['kaart.zee', 52.62, 3.95], ['kaart.nl', 52.86, 6.2], ['kaart.de', 51.55, 6.9], ['kaart.be', 50.98, 4.35]].forEach(function (l) {
       var p = opKaart(l[1], l[2]);
       var n = el('span', 'kaart-land' + (l[0] === 'kaart.zee' ? ' zee' : ''), T(l[0]));
       n.setAttribute('aria-hidden', 'true');
