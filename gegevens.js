@@ -107,7 +107,25 @@ const MUZIEK = [
   { titel: 'I Wanna Be Me' },
 ];
 
+/* ---------------------------------------------------------
+   PROMO BOVENAAN
+   Deze video speelt zonder geluid bovenaan de site, met een knop
+   voor geluid. Zet de hele regel "bestand" uit (//) om weer de
+   artwork-afbeelding bovenaan te tonen.
+   --------------------------------------------------------- */
+const HERO_VIDEO = {
+  bestand: 'promo-2026.mp4',
+  poster: 'promo-2026.jpg',
+};
+
 const VIDEOS = [
+  {
+    bestand: 'promo-2026.mp4',
+    poster: 'promo-2026.jpg',
+    titel: 'Korte promo, Pretty Vacant (2026)',
+    titel_en: 'Short promo, Pretty Vacant (2026)',
+    titel_de: 'Kurzer Promo-Clip, Pretty Vacant (2026)',
+  },
   // TIJDELIJK UITGEZET (20-11-2026). Haal de // weg om de aftermovie terug te zetten.
   // {
   //   bestand: 'aftermovie-enschede-2026.mp4',

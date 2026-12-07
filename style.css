@@ -120,6 +120,19 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .hero { padding-block: clamp(20px, 4vw, 44px) clamp(40px, 6vw, 72px); }
 .hero-in { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3vw, 30px); }
 .hero-art { width: 100%; max-width: 1088px; }
+.hero-video {
+  position: relative; width: 100%; max-width: 1088px; aspect-ratio: 16 / 9;
+  background: var(--zwart); border: 4px solid var(--zwart); box-shadow: 8px 8px 0 var(--roze);
+}
+.hero-video[hidden] { display: none; }
+.hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.geluid {
+  position: absolute; right: 14px; bottom: 14px; cursor: pointer; border: 0;
+  background: var(--geel); color: var(--zwart); font-family: var(--f-display); text-transform: uppercase;
+  font-size: clamp(.85rem, 1.6vw, 1.05rem); letter-spacing: .05em; padding: 8px 14px;
+  box-shadow: 3px 3px 0 var(--zwart); transform: rotate(-2deg);
+}
+.geluid:hover, .geluid:focus-visible { background: var(--roze); color: var(--geel); }
 .hero-onder { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; max-width: 44rem; }
 .jubileum {
   margin: 0; font-family: var(--f-serif); text-transform: uppercase; font-weight: 700;

@@ -55,6 +55,7 @@
       'video.binnenkort': 'Binnenkort',
       'video.leeg': 'De eerste livebeelden komen hier te staan.<br>Volg ons intussen op <a class="ig-link" href="#">Instagram</a>.',
       'video.speel': 'Speel video af: ',
+      'hero.geluid_aan': 'Geluid aan', 'hero.geluid_uit': 'Geluid uit',
       'fotos.kop': "Foto's",
       'fotos.vergroot': 'Vergroot: ',
       'riders.intro': 'Voor organisatoren en technici. Staat er iets niet bij of heb je een vraag over de techniek? Mail ons gerust.',
@@ -113,6 +114,7 @@
       'video.binnenkort': 'Coming soon',
       'video.leeg': 'Our first live footage will appear here.<br>In the meantime, follow us on <a class="ig-link" href="#">Instagram</a>.',
       'video.speel': 'Play video: ',
+      'hero.geluid_aan': 'Sound on', 'hero.geluid_uit': 'Sound off',
       'fotos.kop': 'Photos',
       'fotos.vergroot': 'Enlarge: ',
       'riders.intro': 'For promoters and technicians. Missing something, or got a question about the tech? Just drop us a line.',
@@ -171,6 +173,7 @@
       'video.binnenkort': 'Demnächst',
       'video.leeg': 'Hier erscheinen bald die ersten Livebilder.<br>Folgt uns bis dahin auf <a class="ig-link" href="#">Instagram</a>.',
       'video.speel': 'Video abspielen: ',
+      'hero.geluid_aan': 'Ton an', 'hero.geluid_uit': 'Ton aus',
       'fotos.kop': 'Fotos',
       'fotos.vergroot': 'Vergrößern: ',
       'riders.intro': 'Für Veranstalter und Techniker. Fehlt etwas oder gibt es Fragen zur Technik? Schreibt uns einfach.',
@@ -348,6 +351,44 @@
       $('volgende').textContent = T('volgende') + ': ' + v.d.getDate() + ' ' + T('maanden')[v.d.getMonth()] + ', ' + V(v, 'zaal') + (v.plaats ? ', ' + V(v, 'plaats') : '');
       $('volgende').hidden = false;
     }
+  }
+
+  /* ---------- Promo bovenaan ---------- */
+  var heroVid = null;
+  function heroVideo() {
+    var hv = typeof HERO_VIDEO !== 'undefined' ? HERO_VIDEO : null;
+    var box = $('hero-video');
+    if (!box || !hv || !hv.bestand) { if (box) box.hidden = true; return; }
+    if (!heroVid) {
+      var stil = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      heroVid = document.createElement('video');
+      heroVid.src = 'video/' + hv.bestand;
+      if (hv.poster) heroVid.poster = 'video/' + hv.poster;
+      heroVid.muted = true; heroVid.loop = true; heroVid.playsInline = true;
+      heroVid.setAttribute('playsinline', ''); heroVid.setAttribute('muted', '');
+      heroVid.preload = stil ? 'none' : 'auto';
+      heroVid.autoplay = !stil;
+      if (stil) heroVid.controls = true;
+      var knop = el('button', 'geluid');
+      knop.type = 'button'; knop.id = 'hero-geluid';
+      knop.addEventListener('click', function () {
+        heroVid.muted = !heroVid.muted;
+        if (!heroVid.muted) heroVid.currentTime = 0;
+        var p = heroVid.play(); if (p && p.catch) p.catch(function () {});
+        geluidTekst();
+      });
+      box.replaceChildren(heroVid, knop);
+      box.hidden = false;
+      if (!stil) { var p = heroVid.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+    geluidTekst();
+  }
+  function geluidTekst() {
+    var k = $('hero-geluid'); if (!k || !heroVid) return;
+    var aan = heroVid.muted;
+    k.textContent = (aan ? '\u{1F50A} ' : '\u{1F507} ') + T(aan ? 'hero.geluid_aan' : 'hero.geluid_uit');
+    k.setAttribute('aria-pressed', aan ? 'false' : 'true');
+    heroVid.setAttribute('aria-label', 'Pretty Vacant promo');
   }
 
   /* ---------- Video ---------- */
@@ -793,7 +834,7 @@
 
   /* ---------- Alles tekenen, en opnieuw bij taalwissel ---------- */
   function teken() {
-    vasteTeksten(); contactPersoon(); knipKoppen(); band(); tour(); kaart(); video(); fotos(); riders(); tekenTracks(); nieuws();
+    vasteTeksten(); contactPersoon(); knipKoppen(); band(); tour(); kaart(); heroVideo(); video(); fotos(); riders(); tekenTracks(); nieuws();
   }
   document.querySelectorAll('[data-lang]').forEach(function (b) {
     b.addEventListener('click', function () {
