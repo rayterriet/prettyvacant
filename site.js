@@ -576,8 +576,13 @@
       knop.setAttribute('aria-label', gr.gigs.length + ' ' + T(gr.gigs.length === 1 ? 'kaart.optreden' : 'kaart.optredens') + ' ' + gr.naam);
       var html = '<span class="vlag-paal" aria-hidden="true"></span>';
       // Komend optreden: geel vlaggetje. Al gespeeld: Union Jack (klein eronder als er ook nog iets komt).
-      if (komt) html += VLAG_GEEL.replace('{r}', 'hoofd');
-      if (was) html += VLAG_UJ.replace('{r}', komt ? 'bij' : 'hoofd');
+      // Elke zaal met een komend optreden krijgt een eigen geel vlaggetje aan dezelfde stok.
+      var zalen = [];
+      gr.gigs.forEach(function (g) { if (g.d >= vandaag && zalen.indexOf(g.zaal) < 0) zalen.push(g.zaal); });
+      var extra = Math.max(0, zalen.length - 1);
+      if (extra) knop.style.setProperty('--extra', extra);
+      zalen.forEach(function (z, i) { html += VLAG_GEEL.replace('{r}', 'hoofd').replace('class="', 'style="--i:' + i + '" class="'); });
+      if (was) html += VLAG_UJ.replace('{r}', komt ? 'bij' : 'hoofd').replace('class="', 'style="--i:' + extra + '" class="');
       if (gr.gigs.some(function (g) { return g.kroon && g.d >= vandaag; })) html += '<span class="vlag-kroon" aria-hidden="true">' + KROON_SVG + '</span>';
       html += '<span class="vlag-naam" aria-hidden="true"></span>';
       knop.innerHTML = html;

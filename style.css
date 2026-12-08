@@ -236,9 +236,11 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
   font-family: var(--f-type); text-transform: uppercase; letter-spacing: .35em; font-size: clamp(.6rem, 2.3cqi, .9rem); color: rgba(58, 36, 16, .6);
 }
 .kaart-land.zee { color: rgba(240, 230, 205, .62); }
-.kaart-vlak { --paal: clamp(24px, 5.6cqi, 36px); --uj: clamp(24px, 5.4cqi, 34px); --vg: clamp(16px, 3.8cqi, 24px); }
+.kaart-vlak { --paal0: clamp(24px, 5.6cqi, 36px); --uj: clamp(24px, 5.4cqi, 34px); --vg: clamp(16px, 3.8cqi, 24px); }
 .vlag {
   all: unset; position: absolute; z-index: 1; cursor: pointer; box-sizing: border-box;
+  /* --extra: aantal extra vlaggetjes aan dezelfde stok, de stok wordt daarvoor langer */
+  --paal: calc(var(--paal0) + var(--extra, 0) * (var(--uj) * .5525 + 3px));
   /* het ankerpunt (voet van de paal) ligt 8px van links en 6px van onder */
   width: calc(var(--uj) + 12px); height: calc(var(--paal) + 10px); margin: calc(-1 * var(--paal) - 4px) 0 0 -8px;
   -webkit-tap-highlight-color: transparent;
@@ -249,8 +251,8 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 .vlag-doek.uj { --w: var(--uj); width: var(--w); height: calc(var(--w) / 2); outline: 1.5px solid var(--inkt); }
 .vlag-doek.geel { --w: calc(var(--uj) * .85); width: var(--w); height: calc(var(--w) * .65); }
 .vlag-doek.hoofd.uj { bottom: calc(6px + var(--paal) - var(--w) / 2); }
-.vlag-doek.hoofd.geel { bottom: calc(6px + var(--paal) - var(--w) * .65); }
-.vlag-doek.bij.uj { --w: calc(var(--uj) * .6); bottom: calc(6px + var(--paal) - var(--uj) * .5525 - var(--w) / 2 - 3px); }
+.vlag-doek.hoofd.geel { bottom: calc(6px + var(--paal) - var(--w) * .65 - var(--i, 0) * (var(--w) * .65 + 3px)); }
+.vlag-doek.bij.uj { --w: calc(var(--uj) * .6); bottom: calc(6px + var(--paal) - var(--uj) * .5525 - var(--w) / 2 - 3px - var(--i, 0) * (var(--uj) * .5525 + 3px)); }
 .vlag:hover .vlag-doek, .vlag[aria-expanded="true"] .vlag-doek { transform: skewY(4deg) scaleX(.94); }
 .vlag-kroon { position: absolute; left: 0; bottom: calc(6px + var(--paal) - 2px); width: 17px; height: 13px; transform: rotate(-10deg); }
 .vlag-kroon svg { width: 100%; height: 100%; display: block; overflow: visible; }
