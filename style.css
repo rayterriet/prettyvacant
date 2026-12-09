@@ -108,13 +108,13 @@ nav .nav-boek:hover { background: var(--geel); color: var(--zwart); }
 @media (max-width: 560px) { .merk span { display: none; } nav a { font-size: .98rem; padding: 6px 8px; } }
 
 .taal { display: flex; flex-shrink: 0; border: 2px solid var(--geel); }
-.taal button {
+.taal a {
   font-family: var(--f-display); font-size: .95rem; letter-spacing: .06em;
-  background: transparent; color: var(--geel); border: 0; padding: 4px 9px; cursor: pointer; line-height: 1.2;
+  background: transparent; color: var(--geel); border: 0; padding: 4px 9px; cursor: pointer; line-height: 1.2; text-decoration: none;
 }
-.taal button + button { border-left: 2px solid var(--geel); }
-.taal button[aria-pressed="true"] { background: var(--geel); color: var(--zwart); }
-.taal button:not([aria-pressed="true"]):hover { background: var(--roze); }
+.taal a + a { border-left: 2px solid var(--geel); }
+.taal a[aria-current="page"] { background: var(--geel); color: var(--zwart); }
+.taal a:not([aria-current="page"]):hover { background: var(--roze); }
 
 /* ---------- Hero: het artwork ---------- */
 .hero { padding-block: clamp(20px, 4vw, 44px) clamp(40px, 6vw, 72px); }

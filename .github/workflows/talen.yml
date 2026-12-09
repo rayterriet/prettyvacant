@@ -1,0 +1,41 @@
+name: Talen en optredens bijwerken
+
+# Maakt de Engelse en Duitse pagina, de optredens voor Google en de sitemap opnieuw.
+# Draait na elke wijziging aan de site en elke nacht (dan vallen gespeelde optredens eraf).
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'gegevens.js', 'site.js', 'scripts/talen.js']
+  schedule:
+    - cron: '11 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: talen
+  cancel-in-progress: false
+
+jobs:
+  talen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pagina's maken
+        run: node scripts/talen.js
+      - name: Opslaan als er iets veranderd is
+        run: |
+          if git diff --quiet; then
+            echo "Alles was al bij."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html en de sitemap.xml
+          git commit -m "Talen, optredens en sitemap bijgewerkt"
+          git pull --rebase origin main
+          git push

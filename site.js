@@ -192,13 +192,10 @@
     }
   };
 
-  function startTaal() {
-    try { var t = localStorage.getItem('pv-taal'); if (t === 'nl' || t === 'en' || t === 'de') return t; } catch (e) {}
-    var talen = navigator.languages || [navigator.language || 'nl'];
-    var eerste = talen[0] || '';
-    return /^nl\b/i.test(eerste) ? 'nl' : /^de\b/i.test(eerste) ? 'de' : 'en';
-  }
-  var taal = startTaal();
+  // Elke taal heeft een eigen pagina: / (NL), /en/ en /de/. De pagina zegt zelf welke taal
+  // het is (data-taal) en hoe ver de bestanden weg staan (data-pad, '../' in /en/ en /de/).
+  var taal = document.documentElement.getAttribute('data-taal') || 'nl';
+  var PAD = document.documentElement.getAttribute('data-pad') || '';
   function T(k) { return TEKSTEN[taal][k] != null ? TEKSTEN[taal][k] : TEKSTEN.nl[k]; }
   // Kies het Engelse veld (bv. rol_en) of Duitse veld (bv. rol_de) als dat bestaat.
   // Staat de site op Duits en is er geen _de-veld, dan valt hij terug op Engels.
@@ -264,7 +261,7 @@
       if (typeof BAND !== 'undefined' && BAND.soundcloud) { a.href = BAND.soundcloud; a.target = '_blank'; a.rel = 'noopener'; }
     });
     document.querySelectorAll('[data-lang]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.dataset.lang === taal));
+      if (b.dataset.lang === taal) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
   }
 
@@ -277,7 +274,7 @@
       if (l.plek) { li.style.left = l.plek[0] + '%'; li.style.top = l.plek[1] + '%'; li.style.setProperty('--draai', [-4, 3, -2, 4][i % 4] + 'deg'); }
       if (l.foto) {
         var img = el('img', 'lid-foto');
-        img.src = 'fotos/' + l.foto; img.alt = l.naam; img.loading = 'lazy';
+        img.src = PAD + 'fotos/' + l.foto; img.alt = l.naam; img.loading = 'lazy';
         li.appendChild(img);
       }
       var naam = el('h3', 'lid-naam ransom');
@@ -362,8 +359,8 @@
     if (!heroVid) {
       var stil = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       heroVid = document.createElement('video');
-      heroVid.src = 'video/' + hv.bestand;
-      if (hv.poster) heroVid.poster = 'video/' + hv.poster;
+      heroVid.src = PAD + 'video/' + hv.bestand;
+      if (hv.poster) heroVid.poster = PAD + 'video/' + hv.poster;
       heroVid.muted = true; heroVid.loop = true; heroVid.playsInline = true;
       heroVid.setAttribute('playsinline', ''); heroVid.setAttribute('muted', '');
       heroVid.preload = stil ? 'none' : 'auto';
@@ -403,7 +400,7 @@
       knop.setAttribute('aria-label', T('video.speel') + titel);
       var img = el('img');
       img.src = v.bestand
-        ? (v.poster ? 'video/' + v.poster : '')
+        ? (v.poster ? PAD + 'video/' + v.poster : '')
         : 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg';
       img.alt = ''; img.loading = 'lazy';
       if (img.src) knop.appendChild(img);
@@ -413,8 +410,8 @@
         if (v.bestand) {
           // Eigen videobestand uit de map "video"
           f = document.createElement('video');
-          f.src = 'video/' + v.bestand;
-          if (v.poster) f.poster = 'video/' + v.poster;
+          f.src = PAD + 'video/' + v.bestand;
+          if (v.poster) f.poster = PAD + 'video/' + v.poster;
           f.controls = true; f.autoplay = true; f.playsInline = true;
           f.setAttribute('aria-label', titel || 'Video');
         } else {
@@ -451,7 +448,7 @@
       b.type = 'button';
       b.setAttribute('aria-label', T('fotos.vergroot') + (onder || f.bestand));
       var img = el('img');
-      img.src = 'fotos/' + f.bestand; img.alt = onder; img.loading = 'lazy';
+      img.src = PAD + 'fotos/' + f.bestand; img.alt = onder; img.loading = 'lazy';
       b.appendChild(img);
       b.addEventListener('click', function () { toon(img.src, img.alt, onder); });
       fig.appendChild(b);
@@ -652,7 +649,7 @@
       var bestand = V(r, 'bestand');
       if (bestand) {
         var a = el('a', 'chip', T('riders.download'));
-        a.href = 'riders/' + bestand; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('download', bestand);
+        a.href = PAD + 'riders/' + bestand; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('download', bestand);
         li.appendChild(a);
       } else {
         li.appendChild(el('span', 'chip op-aanvraag', T('riders.aanvraag')));
@@ -725,7 +722,7 @@
       knopStand(knop, actief === n.demo && !speler.paused);
       function speelAf() {
         if (actief === n.demo) { if (speler.paused) speler.play(); else speler.pause(); return; }
-        actief = n.demo; speler.src = n.demo; speler.play();
+        actief = n.demo; speler.src = PAD + n.demo; speler.play();
       }
       knop.addEventListener('click', speelAf);
       markeer.addEventListener('click', speelAf);
@@ -761,45 +758,8 @@
   });
   speler.addEventListener('ended', function () { speler.currentTime = 0; });
 
-  /* ---------- Vindbaarheid: optredens als gestructureerde gegevens voor Google ---------- */
-  (function () {
-    if (!komend.length) return;
-    var events = komend.filter(function (g) { return !g.voorbeeld; }).map(function (g) {
-      var ev = {
-        '@type': 'MusicEvent',
-        'name': 'Pretty Vacant, Sex Pistols tribute' + (g.zaal ? ' in ' + g.zaal : ''),
-        'startDate': g.datum + (g.tijd ? 'T' + g.tijd : ''),
-        'endDate': g.einddatum || g.datum,
-        'eventStatus': 'https://schema.org/EventScheduled',
-        'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
-        'location': {
-          '@type': 'Place',
-          'name': g.zaal || g.plaats,
-          'address': { '@type': 'PostalAddress', 'streetAddress': g.adres || undefined, 'postalCode': g.postcode || undefined, 'addressLocality': (g.plaats || '').replace(/\s*\(.*\)$/, ''), 'addressCountry': g.land || 'NL' }
-        },
-        'image': 'https://prettyvacant.nl/img/deelbeeld.jpg',
-        'description': 'Pretty Vacant speelt de nummers van de Sex Pistols live.',
-        'performer': { '@type': 'MusicGroup', '@id': 'https://prettyvacant.nl/#band', 'name': 'Pretty Vacant' },
-        'organizer': { '@type': 'Organization', 'name': g.zaal || 'Pretty Vacant', 'url': g.tickets || 'https://prettyvacant.nl/' },
-        'url': g.tickets || 'https://prettyvacant.nl/#tour'
-      };
-      if (g.tickets || g.status === 'gratis' || g.prijs != null) {
-        ev.offers = {
-          '@type': 'Offer',
-          'url': g.tickets || 'https://prettyvacant.nl/#tour',
-          'price': g.status === 'gratis' ? 0 : (g.prijs != null ? g.prijs : undefined),
-          'priceCurrency': 'EUR',
-          'availability': g.status === 'uitverkocht' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock'
-        };
-        if (ev.offers.price === undefined) delete ev.offers.price;
-      }
-      return ev;
-    });
-    var sc = document.createElement('script');
-    sc.type = 'application/ld+json';
-    sc.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': events });
-    document.head.appendChild(sc);
-  })();
+  /* Vindbaarheid: de optredens staan als vaste gegevens voor Google in de pagina zelf.
+     Die worden gemaakt door scripts/talen.js (draait vanzelf op GitHub na elke wijziging). */
 
   /* ---------- Sex Pistols nieuws (nieuws.json + eigen berichten uit gegevens.js) ---------- */
   var NIEUWS_DATA = null;
@@ -834,19 +794,18 @@
     });
     $('nieuws-leeg').hidden = alles.length > 0;
   }
-  fetch('nieuws.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+  fetch(PAD + 'nieuws.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) { NIEUWS_DATA = j; nieuws(); }, function () { nieuws(); });
 
   /* ---------- Alles tekenen, en opnieuw bij taalwissel ---------- */
   function teken() {
     vasteTeksten(); contactPersoon(); knipKoppen(); band(); tour(); kaart(); heroVideo(); video(); fotos(); riders(); tekenTracks(); nieuws();
   }
-  document.querySelectorAll('[data-lang]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (b.dataset.lang === taal) return;
-      taal = b.dataset.lang;
-      try { localStorage.setItem('pv-taal', taal); } catch (e) {}
-      teken();
+  // Taalknoppen zijn gewone links naar /, /en/ en /de/. Onthoud de keuze en blijf bij hetzelfde onderdeel.
+  document.querySelectorAll('a[data-lang]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      try { localStorage.setItem('pv-taal', a.dataset.lang); } catch (e) {}
+      if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash;
     });
   });
   teken();

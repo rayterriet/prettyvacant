@@ -15,4 +15,5 @@ Open dat bestand op GitHub, klik op het potloodje, pas aan en klik op "Commit ch
 - `style.css` de vormgeving
 - `site.js` de logica (hier hoef je niet aan te komen)
 - `gegevens.js` de inhoud
+- `en/index.html` en `de/index.html` de Engelse en Duitse pagina. Niet zelf aanpassen: GitHub maakt ze vanzelf opnieuw uit `index.html` en de teksten in `site.js` (zie `scripts/talen.js`). Dat script zet ook de komende optredens als gegevens voor Google in de pagina's en werkt `sitemap.xml` bij.
 - `img/` logo, Union Jack en deelbeeld voor social media
