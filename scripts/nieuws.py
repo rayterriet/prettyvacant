@@ -111,6 +111,8 @@ def vertaal(tekst, naar):
         with urllib.request.urlopen(req, timeout=20) as r:
             j = json.loads(r.read().decode('utf-8'))
         uit = ''.join(deel[0] for deel in j[0] if deel and deel[0]).strip()
+        # Bandnamen niet vertalen ('de Pistolen').
+        uit = re.sub(r'\bPistolen\b', 'Pistols', uit)
         return (uit or tekst), (j[2] if len(j) > 2 else None)
     except Exception as e:
         print(f'vertalen mislukt ({e}): {tekst[:60]}', file=sys.stderr)
@@ -134,6 +136,10 @@ def lees(*xml_bronnen):
             titel, bron = titel.rsplit(' - ', 1)
         # Alleen berichten waar de band, een (ex-)lid of het album in de kop staat.
         if not RELEVANT.search(titel):
+            continue
+        # Er is ook een worstelaar die Sid Vicious heet; die willen we niet.
+        if re.search(r'sid vicious', titel, re.I) and not re.search(
+                r'pistol|punk|nancy|bass|my way', titel, re.I):
             continue
         try:
             d = email.utils.parsedate_to_datetime(datum).astimezone(timezone.utc)
