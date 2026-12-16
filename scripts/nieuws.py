@@ -101,6 +101,22 @@ def haal(zoek, hl, gl, ceid):
         return r.read()
 
 
+def vertaal(tekst, naar):
+    """Vertaalt een kop met Google Translate. Geeft (vertaling, brontaal)
+    terug, of None als het niet lukt; dan blijft de originele kop staan."""
+    url = 'https://translate.googleapis.com/translate_a/single?' + urllib.parse.urlencode(
+        {'client': 'gtx', 'sl': 'auto', 'tl': naar, 'dt': 't', 'q': tekst})
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (prettyvacant.nl nieuws)'})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            j = json.loads(r.read().decode('utf-8'))
+        uit = ''.join(deel[0] for deel in j[0] if deel and deel[0]).strip()
+        return (uit or tekst), (j[2] if len(j) > 2 else None)
+    except Exception as e:
+        print(f'vertalen mislukt ({e}): {tekst[:60]}', file=sys.stderr)
+        return None
+
+
 def lees(*xml_bronnen):
     items = []
     its = [it for xb in xml_bronnen for it in ET.fromstring(xb).iter('item')]
@@ -156,7 +172,9 @@ def main():
     samen = []
     for taal in FEEDS:
         lijst = per_taal[taal]
-        samen += lijst if lijst is not None else oud.get(taal, [])
+        if lijst is None:
+            lijst = [dict(x, titel=x.get('origineel', x['titel'])) for x in oud.get(taal, [])]
+        samen += lijst
     samen.sort(key=lambda x: x['datum'], reverse=True)
     # Hetzelfde verhaal van meerdere bronnen tonen we maar één keer:
     # de nieuwste kop blijft staan, de rest valt weg.
@@ -175,10 +193,26 @@ def main():
         if not dubbel:
             gedeeld.append(x)
     gedeeld = gedeeld[:MAX]
+    # Elke taal krijgt dezelfde berichten, met de kop vertaald in de taal
+    # van de pagina. De link blijft naar het artikel in de originele taal.
+    # Vertalingen van eerdere dagen hergebruiken we (op link).
+    eerder = {taal: {x['link']: x for x in oud.get(taal, []) if x.get('origineel')}
+              for taal in FEEDS}
     uit = {'bijgewerkt': oud.get('bijgewerkt')}
     veranderd = False
     for taal in FEEDS:
-        uit[taal] = gedeeld
+        lijst = []
+        for x in gedeeld:
+            origineel = x.get('origineel', x['titel'])
+            vorig = eerder[taal].get(x['link'])
+            if vorig and vorig['origineel'] == origineel and vorig.get('vertaald'):
+                titel, gelukt = vorig['titel'], True
+            else:
+                v = vertaal(origineel, taal)
+                titel, gelukt = (v[0], True) if v else (origineel, False)
+            lijst.append({'titel': titel, 'origineel': origineel, 'vertaald': gelukt,
+                          'bron': x['bron'], 'link': x['link'], 'datum': x['datum']})
+        uit[taal] = lijst
         if uit[taal] != oud.get(taal):
             veranderd = True
     if veranderd or not uit['bijgewerkt']:
