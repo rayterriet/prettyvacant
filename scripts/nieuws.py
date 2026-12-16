@@ -37,30 +37,61 @@ UIT = Path(__file__).resolve().parent.parent / 'nieuws.json'
 
 
 # Woorden die in bijna elke kop staan of niets over het verhaal zeggen.
-# Wat overblijft gebruiken we om hetzelfde bericht van verschillende
-# bronnen te herkennen.
 NAMEN_EN_RUIS = set("""
-sex pistols john lydon johnny rotten steve jones paul cook glen matlock sid
-vicious frank carter malcolm mclaren never mind bollocks here band punk
+sex pistols pistol never mind bollocks here band punk
 with from after their about over into this that what when will have been
-were they them your just more than news live gig gigs year years
+were they them your just more than news year years still says said
 voor naar door over zijn hebben heeft werd wordt deze niet maar nieuwe nieuw
 eine einer einem einen nach über sind wird wurde haben ihre neue neuen nicht
 """.split())
 
+# Hetzelfde begrip in het Engels, Nederlands en Duits telt als één woord,
+# zodat ook een Duitse en een Engelse kop over hetzelfde verhaal herkend
+# worden. Een woord hoeft het stukje alleen te bevatten ('bandwohnung').
+BEGRIPPEN = {
+    'ZIEK': ['hospital', 'krankenhaus', 'klinik', 'ziekenhuis', 'notfall',
+             'illness', 'krankheit', 'erkrank', 'ziek', 'ill', 'sorge', 'health'],
+    'AFGEZEGD': ['cancel', 'absag', 'abgesagt', 'afgelast', 'afgezegd',
+                 'postpone', 'verschob', 'uitgesteld', 'unterbrech', 'scrap'],
+    'OPTREDEN': ['concert', 'konzert', 'show', 'gig', 'tour', 'optreden'],
+    'GITARIST': ['guitar', 'gitar'],
+    'WONING': ['flat', 'apartment', 'wohnung', 'woning', 'appartement', 'house'],
+    'STUDIO': ['studio', 'hub', 'bühne', 'buhne', 'podium', 'artists', 'space'],
+    'BASSIST': ['bass'],
+    'ZANGER': ['singer', 'sänger', 'zanger', 'frontman', 'vocal'],
+}
+
 
 def woorden(titel):
-    w = re.findall(r'[a-zà-ÿß0-9]+', titel.lower())
-    # Eerste 6 letters, zodat 'concert' en 'concerts' of 'hospital' en
-    # 'hospitalized' als hetzelfde woord tellen.
-    return {x[:6] for x in w if (len(x) >= 4 or x.isdigit()) and x not in NAMEN_EN_RUIS}
+    uit = set()
+    for x in re.findall(r'[a-zà-ÿß0-9]+', titel.lower()):
+        begrip = next((k for k, delen in BEGRIPPEN.items()
+                       if any(d in x if len(d) > 3 else x == d for d in delen)), None)
+        if begrip:
+            uit.add(begrip)
+        elif (len(x) >= 4 or x.isdigit()) and x not in NAMEN_EN_RUIS:
+            # Eerste 6 letters: 'lydons' en 'lydon' tellen als hetzelfde.
+            uit.add(x[:6])
+    return uit
 
 
 def zelfde_verhaal(a, b):
-    """Twee koppen gaan over hetzelfde als ze minstens twee
-    kenmerkende woorden delen (bijv. 'pistol house', 'london flat')."""
-    return len(woorden(a) & woorden(b)) >= 2
+    """Twee berichten gaan over hetzelfde als ze binnen 3 dagen
+    verschenen en minstens twee kenmerkende woorden delen."""
+    da = datetime.strptime(a['datum'], '%Y-%m-%d')
+    db = datetime.strptime(b['datum'], '%Y-%m-%d')
+    dagen = abs((da - db).days)
+    if dagen > 3:
+        return False
+    samen = woorden(a['titel']) & woorden(b['titel'])
+    if len(samen) >= 2:
+        return True
+    # Rond dezelfde dag is één specifiek woord genoeg ('birmingham', 'woning').
+    return dagen <= 1 and bool(samen - ALGEMEEN)
 
+
+# Begrippen die in veel verschillende verhalen voorkomen.
+ALGEMEEN = {'ZIEK', 'AFGEZEGD', 'OPTREDEN', 'GITARIST', 'BASSIST', 'ZANGER', 'STUDIO'}
 
 def haal(zoek, hl, gl, ceid):
     url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode(
@@ -136,8 +167,11 @@ def main():
         if x['link'] in links:
             continue
         links.add(x['link'])
-        dubbel = any(zelfde_verhaal(x['titel'], t) for t in gezien)
-        gezien.append(x['titel'])
+        # Een kop als alleen "Sex Pistols" zegt niets, die slaan we over.
+        if len(woorden(x['titel'])) < 2:
+            continue
+        dubbel = any(zelfde_verhaal(x, y) for y in gezien)
+        gezien.append(x)
         if not dubbel:
             gedeeld.append(x)
     gedeeld = gedeeld[:MAX]
