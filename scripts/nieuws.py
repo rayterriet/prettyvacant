@@ -212,7 +212,7 @@ def main():
             origineel = x.get('origineel', x['titel'])
             vorig = eerder[taal].get(x['link'])
             if vorig and vorig['origineel'] == origineel and vorig.get('vertaald'):
-                titel, gelukt = vorig['titel'], True
+                titel, gelukt = re.sub(r'\bPistolen\b', 'Pistols', vorig['titel']), True
             else:
                 v = vertaal(origineel, taal)
                 titel, gelukt = (v[0], True) if v else (origineel, False)
