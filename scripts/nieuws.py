@@ -36,6 +36,32 @@ MAX = 12         # aantal koppen op de site (gelijk voor alle talen)
 UIT = Path(__file__).resolve().parent.parent / 'nieuws.json'
 
 
+# Woorden die in bijna elke kop staan of niets over het verhaal zeggen.
+# Wat overblijft gebruiken we om hetzelfde bericht van verschillende
+# bronnen te herkennen.
+NAMEN_EN_RUIS = set("""
+sex pistols john lydon johnny rotten steve jones paul cook glen matlock sid
+vicious frank carter malcolm mclaren never mind bollocks here band punk
+with from after their about over into this that what when will have been
+were they them your just more than news live gig gigs year years
+voor naar door over zijn hebben heeft werd wordt deze niet maar nieuwe nieuw
+eine einer einem einen nach über sind wird wurde haben ihre neue neuen nicht
+""".split())
+
+
+def woorden(titel):
+    w = re.findall(r'[a-zà-ÿß0-9]+', titel.lower())
+    # Eerste 6 letters, zodat 'concert' en 'concerts' of 'hospital' en
+    # 'hospitalized' als hetzelfde woord tellen.
+    return {x[:6] for x in w if (len(x) >= 4 or x.isdigit()) and x not in NAMEN_EN_RUIS}
+
+
+def zelfde_verhaal(a, b):
+    """Twee koppen gaan over hetzelfde als ze minstens twee
+    kenmerkende woorden delen (bijv. 'pistol house', 'london flat')."""
+    return len(woorden(a) & woorden(b)) >= 2
+
+
 def haal(zoek, hl, gl, ceid):
     url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode(
         {'q': zoek, 'hl': hl, 'gl': gl, 'ceid': ceid})
@@ -101,13 +127,19 @@ def main():
         lijst = per_taal[taal]
         samen += lijst if lijst is not None else oud.get(taal, [])
     samen.sort(key=lambda x: x['datum'], reverse=True)
-    gedeeld, links, koppen = [], set(), set()
+    # Hetzelfde verhaal van meerdere bronnen tonen we maar één keer:
+    # de nieuwste kop blijft staan, de rest valt weg.
+    # We vergelijken ook met koppen die al wegvielen, zodat een verhaal
+    # dat steeds anders verwoord wordt toch als één bericht telt.
+    gedeeld, gezien, links = [], [], set()
     for x in samen:
-        sleutel = re.sub(r'\W+', '', x['titel'].lower())[:60]
-        if x['link'] in links or sleutel in koppen:
+        if x['link'] in links:
             continue
-        links.add(x['link']); koppen.add(sleutel)
-        gedeeld.append(x)
+        links.add(x['link'])
+        dubbel = any(zelfde_verhaal(x['titel'], t) for t in gezien)
+        gezien.append(x['titel'])
+        if not dubbel:
+            gedeeld.append(x)
     gedeeld = gedeeld[:MAX]
     uit = {'bijgewerkt': oud.get('bijgewerkt')}
     veranderd = False
