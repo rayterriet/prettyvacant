@@ -32,8 +32,7 @@ FEEDS = {
     'en': ('en-GB', 'GB', 'GB:en'),
     'de': ('de', 'DE', 'DE:de'),
 }
-MAX = 10         # aantal koppen per taal
-MIN_EIGEN = 4    # minder dan dit in de eigen taal? Aanvullen met Engels
+MAX = 12         # aantal koppen op de site (gelijk voor alle talen)
 UIT = Path(__file__).resolve().parent.parent / 'nieuws.json'
 
 
@@ -94,24 +93,32 @@ def main():
         except Exception as e:
             print(f'{taal}: ophalen mislukt ({e}), oude koppen blijven staan', file=sys.stderr)
             per_taal[taal] = None
+    # Alle talen krijgen dezelfde lijst: de nieuwste koppen uit de
+    # Nederlandse, Engelse en Duitse feeds samen. Lukt een feed niet,
+    # dan tellen de oude koppen mee zodat er niets wegvalt.
+    samen = []
+    for taal in FEEDS:
+        lijst = per_taal[taal]
+        samen += lijst if lijst is not None else oud.get(taal, [])
+    samen.sort(key=lambda x: x['datum'], reverse=True)
+    gedeeld, links, koppen = [], set(), set()
+    for x in samen:
+        sleutel = re.sub(r'\W+', '', x['titel'].lower())[:60]
+        if x['link'] in links or sleutel in koppen:
+            continue
+        links.add(x['link']); koppen.add(sleutel)
+        gedeeld.append(x)
+    gedeeld = gedeeld[:MAX]
     uit = {'bijgewerkt': oud.get('bijgewerkt')}
     veranderd = False
     for taal in FEEDS:
-        lijst = per_taal[taal]
-        if lijst is None:
-            uit[taal] = oud.get(taal, [])
-            continue
-        if taal != 'en' and len(lijst) < MIN_EIGEN and per_taal.get('en'):
-            links = {x['link'] for x in lijst}
-            lijst = lijst + [x for x in per_taal['en'] if x['link'] not in links]
-            lijst.sort(key=lambda x: x['datum'], reverse=True)
-        uit[taal] = lijst[:MAX]
+        uit[taal] = gedeeld
         if uit[taal] != oud.get(taal):
             veranderd = True
     if veranderd or not uit['bijgewerkt']:
         uit['bijgewerkt'] = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     UIT.write_text(json.dumps(uit, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(', '.join(f'{t}: {len(uit[t])}' for t in FEEDS))
+    print(f'{len(gedeeld)} koppen, gelijk voor ' + ', '.join(FEEDS))
 
 
 if __name__ == '__main__':
