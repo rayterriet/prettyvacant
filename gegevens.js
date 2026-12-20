@@ -124,9 +124,9 @@ const HERO_VIDEO = {
 const VIDEOS = [
   {
     id: 'DXjORAp2zjk',
-    titel: 'Promo, lange versie, Pretty Vacant (2026)',
-    titel_en: 'Promo, long version, Pretty Vacant (2026)',
-    titel_de: 'Promo, lange Version, Pretty Vacant (2026)',
+    titel: 'Promo 2027, Pretty Vacant',
+    titel_en: 'Promo 2027, Pretty Vacant',
+    titel_de: 'Promo 2027, Pretty Vacant',
   },
   {
     bestand: 'promo-2026-v2.mp4',
