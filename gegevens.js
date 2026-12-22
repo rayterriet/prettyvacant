@@ -66,6 +66,7 @@ const TOUR = [
   { datum: '2027-03-13', tijd: '21:00', zaal: 'Rebel Yell', plaats: 'Breda', status: 'gratis', ligging: [51.5890, 4.7760] },
   { datum: '2027-03-26', tijd: '22:30', zaal: 'Bluescafe', plaats: 'Apeldoorn', status: 'gratis', adres: 'Nieuwstraat 74A', postcode: '7311 BT', ligging: [52.2125, 5.9632] },
   { datum: '2027-04-02', tijd: '20:30', zaal: "'t Zuidje", plaats: 'Den Bosch', prijs: '6.20', ligging: [51.6880, 5.3040] },
+  { datum: '2027-04-04', tijd: '17:00', zaal: 'Café Die Twee', plaats: 'Bergen op Zoom', status: 'gratis', adres: 'Koepelstraat 112', postcode: '4611 LV', ligging: [51.4950, 4.2920] },
   { datum: '2027-04-10', zaal: 'Leuvenheim Live', plaats: 'Leuvenheim', status: 'gratis', ligging: [52.0640, 6.1640] },
   { datum: '2027-04-24', tijd: '20:00', zaal: "Café 't Bolwerk", plaats: 'Winterswijk', status: 'gratis', adres: 'Kottenseweg 7', postcode: '7101 JM', ligging: [51.9705, 6.7230] },
   { datum: '2027-04-27', tijd: '16:00', zaal: 'Café De Flierefluiter', plaats: 'Apeldoorn', status: 'gratis', kroon: true, adres: 'Marktstraat 22', postcode: '7311 LH', ligging: [52.2116, 5.9655] },
